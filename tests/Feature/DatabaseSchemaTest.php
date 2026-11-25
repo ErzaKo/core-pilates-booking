@@ -24,7 +24,10 @@ class DatabaseSchemaTest extends TestCase
     {
         $this->seed(StudioSeeder::class);
 
-        $this->assertSame(['Adriana', 'Tina'], Instructor::orderBy('name')->pluck('name')->all());
+        $this->assertSame(
+            ['Adriana Salihu', 'Kaltrina Zejnullahu'],
+            Instructor::orderBy('name')->pluck('name')->all(),
+        );
 
         $threeTimes = Package::where('name', '3x në javë')->firstOrFail();
         $this->assertTrue($threeTimes->is_monthly);
@@ -41,11 +44,17 @@ class DatabaseSchemaTest extends TestCase
         $this->assertNull($single->weekdays);
 
         $this->assertSame(
-            ['10:00' => 'Tina', '15:00' => 'Tina', '16:00' => 'Adriana', '17:00' => 'Adriana', '21:00' => 'Adriana'],
+            [
+                '10:00' => 'Kaltrina Zejnullahu',
+                '15:00' => 'Kaltrina Zejnullahu',
+                '16:00' => 'Adriana Salihu',
+                '17:00' => 'Adriana Salihu',
+                '21:00' => 'Adriana Salihu',
+            ],
             $this->scheduleFor($threeTimes),
         );
         $this->assertSame(
-            ['14:00' => 'Adriana', '18:00' => 'Tina', '20:00' => 'Tina'],
+            ['14:00' => 'Adriana Salihu', '18:00' => 'Kaltrina Zejnullahu', '20:00' => 'Kaltrina Zejnullahu'],
             $this->scheduleFor($twoTimes),
         );
 

@@ -15,8 +15,9 @@ class StudioSeeder extends Seeder
 {
     public function run(): void
     {
-        $tina = Instructor::updateOrCreate(['name' => 'Tina'], ['is_active' => true]);
-        $adriana = Instructor::updateOrCreate(['name' => 'Adriana'], ['is_active' => true]);
+        // Both instructors are also the studio owners.
+        $tina = Instructor::updateOrCreate(['name' => 'Kaltrina Zejnullahu'], ['is_active' => true]);
+        $adriana = Instructor::updateOrCreate(['name' => 'Adriana Salihu'], ['is_active' => true]);
 
         $threeTimes = Package::updateOrCreate(['name' => '3x në javë'], [
             'is_monthly' => true,
