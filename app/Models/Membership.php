@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MembershipStatus;
+use App\Exceptions\BookingException;
 use App\Models\Concerns\HasPublicToken;
 use Carbon\CarbonInterface;
 use Database\Factories\MembershipFactory;
@@ -47,6 +48,23 @@ class Membership extends Model
     public static function periodEndFor(CarbonInterface $startsOn): Carbon
     {
         return Carbon::parse($startsOn)->addMonthNoOverflow()->subDay()->startOfDay();
+    }
+
+    /**
+     * Cancel the monthly package and free the spot for everyone else.
+     *
+     * @throws BookingException
+     */
+    public function cancel(?CarbonInterface $now = null): void
+    {
+        if (! in_array($this->status, MembershipStatus::holdingSpot(), true)) {
+            throw BookingException::alreadyCancelled();
+        }
+
+        $this->update([
+            'status' => MembershipStatus::Cancelled,
+            'cancelled_at' => $now ?? Carbon::now(),
+        ]);
     }
 
     /** @return BelongsTo<Client, $this> */

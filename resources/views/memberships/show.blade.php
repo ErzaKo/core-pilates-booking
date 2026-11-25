@@ -5,7 +5,11 @@
 @section('content')
     @php($slot = $membership->timeSlot)
 
-    <h1 class="text-xl font-semibold">Vendi juaj u rezervua ✓</h1>
+    @if ($membership->status === \App\Enums\MembershipStatus::Cancelled)
+        <h1 class="text-xl font-semibold">Kjo pako mujore është anuluar</h1>
+    @else
+        <h1 class="text-xl font-semibold">Vendi juaj u rezervua ✓</h1>
+    @endif
 
     <dl class="mt-4 space-y-2">
         <div><dt class="inline font-medium">Emri:</dt> <dd class="inline">{{ $membership->client->fullName() }}</dd></div>
@@ -28,5 +32,11 @@
         <div><dt class="inline font-medium">Statusi:</dt> <dd class="inline">{{ $membership->status->label() }}</dd></div>
     </dl>
 
-    <p class="mt-4">Vendi juaj konfirmohet pasi të bëni pagesën në studio.</p>
+    @if ($membership->status === \App\Enums\MembershipStatus::Pending)
+        <p class="mt-4">Vendi juaj konfirmohet pasi të bëni pagesën në studio.</p>
+    @endif
+
+    @if (in_array($membership->status, \App\Enums\MembershipStatus::holdingSpot(), true))
+        @include('partials.cancellation-note')
+    @endif
 @endsection
