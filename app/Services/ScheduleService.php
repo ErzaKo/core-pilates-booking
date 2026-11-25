@@ -72,6 +72,16 @@ class ScheduleService
     }
 
     /**
+     * One specific class, or null if that time slot doesn't run on that date
+     * (wrong weekday, inactive slot or inactive package).
+     */
+    public function sessionFor(TimeSlot $slot, CarbonInterface $date): ?ClassSession
+    {
+        return $this->sessionsBetween($date, $date, $slot->package)
+            ->first(fn (ClassSession $s) => $s->timeSlot->is($slot));
+    }
+
+    /**
      * Classes a client can book as a single session: from now until the end of
      * the booking window (today + days_ahead − 1), not started yet, not full.
      *
