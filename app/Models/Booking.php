@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use App\Exceptions\BookingException;
 use App\Models\Concerns\HasPublicToken;
+use Carbon\CarbonInterface;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 class Booking extends Model
 {
@@ -22,6 +25,7 @@ class Booking extends Model
         'status',
         'price_cents',
         'cancelled_at',
+        'cancelled_late',
     ];
 
     protected function casts(): array
@@ -31,7 +35,51 @@ class Booking extends Model
             'status' => BookingStatus::class,
             'price_cents' => 'integer',
             'cancelled_at' => 'datetime',
+            'cancelled_late' => 'boolean',
         ];
+    }
+
+    public function startsAt(): Carbon
+    {
+        return $this->date->copy()->setTimeFromTimeString($this->timeSlot->starts_at);
+    }
+
+    /**
+     * The last moment the client may cancel (e.g. 07:00 for a 10:00 class).
+     */
+    public function cancellationDeadline(): Carbon
+    {
+        return $this->startsAt()->subHours(config('booking.cancel_hours_before'));
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status === BookingStatus::Cancelled;
+    }
+
+    /**
+     * Cancel the booking and free the spot. The studio can cancel even after
+     * the deadline (e.g. the client called late); it's then marked as late.
+     *
+     * @throws BookingException
+     */
+    public function cancel(?CarbonInterface $now = null): void
+    {
+        $now = Carbon::parse($now ?? Carbon::now());
+
+        if ($this->isCancelled()) {
+            throw BookingException::alreadyCancelled();
+        }
+
+        if ($this->startsAt()->lte($now)) {
+            throw BookingException::classAlreadyStarted();
+        }
+
+        $this->update([
+            'status' => BookingStatus::Cancelled,
+            'cancelled_at' => $now,
+            'cancelled_late' => $now->gt($this->cancellationDeadline()),
+        ]);
     }
 
     /** @return BelongsTo<Client, $this> */

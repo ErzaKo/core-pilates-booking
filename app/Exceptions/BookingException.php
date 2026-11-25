@@ -34,4 +34,14 @@ class BookingException extends RuntimeException
     {
         return new self('Jeni regjistruar tashmë në këtë orar mujor me këtë numër telefoni.');
     }
+
+    public static function alreadyCancelled(): self
+    {
+        return new self('Ky rezervim është anuluar tashmë.');
+    }
+
+    public static function classAlreadyStarted(): self
+    {
+        return new self('Kjo klasë ka filluar tashmë, nuk mund të anulohet.');
+    }
 }
