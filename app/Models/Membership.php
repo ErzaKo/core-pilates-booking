@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MembershipStatus;
+use App\Models\Concerns\HasPublicToken;
 use Carbon\CarbonInterface;
 use Database\Factories\MembershipFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,7 +15,7 @@ use Illuminate\Support\Carbon;
 class Membership extends Model
 {
     /** @use HasFactory<MembershipFactory> */
-    use HasFactory;
+    use HasFactory, HasPublicToken;
 
     protected $fillable = [
         'client_id',
