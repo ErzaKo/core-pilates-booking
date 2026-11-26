@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\BookingController;
@@ -27,5 +28,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+
+        // Single sessions
+        Route::post('/rezervime', [Admin\BookingController::class, 'store'])->name('bookings.store');
+        Route::post('/rezervime/{booking}/anulo', [Admin\BookingController::class, 'cancel'])->name('bookings.cancel');
+
+        // Monthly packages
+        Route::get('/pako-mujore', [Admin\MembershipController::class, 'index'])->name('memberships.index');
+        Route::post('/pako-mujore', [Admin\MembershipController::class, 'store'])->name('memberships.store');
+        Route::post('/pako-mujore/{membership}/paguar', [Admin\MembershipController::class, 'markPaid'])->name('memberships.paid');
+        Route::post('/pako-mujore/{membership}/vazhdo', [Admin\MembershipController::class, 'renew'])->name('memberships.renew');
+        Route::post('/pako-mujore/{membership}/anulo', [Admin\MembershipController::class, 'cancel'])->name('memberships.cancel');
     });
 });

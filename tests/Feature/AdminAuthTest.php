@@ -48,7 +48,8 @@ class AdminAuthTest extends TestCase
 
         $this->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Mirë se vini, Kaltrina Zejnullahu');
+            ->assertSee('Kaltrina Zejnullahu')
+            ->assertSee('Orari ditor');
     }
 
     public function test_after_login_the_admin_returns_to_the_page_they_wanted(): void

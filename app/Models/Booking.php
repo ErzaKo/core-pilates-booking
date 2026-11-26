@@ -26,6 +26,8 @@ class Booking extends Model
         'price_cents',
         'cancelled_at',
         'cancelled_late',
+        'created_by',
+        'cancelled_by',
     ];
 
     protected function casts(): array
@@ -61,9 +63,11 @@ class Booking extends Model
      * Cancel the booking and free the spot. The studio can cancel even after
      * the deadline (e.g. the client called late); it's then marked as late.
      *
+     * @param  User|null  $by  the admin who cancelled it
+     *
      * @throws BookingException
      */
-    public function cancel(?CarbonInterface $now = null): void
+    public function cancel(?CarbonInterface $now = null, ?User $by = null): void
     {
         $now = Carbon::parse($now ?? Carbon::now());
 
@@ -79,7 +83,20 @@ class Booking extends Model
             'status' => BookingStatus::Cancelled,
             'cancelled_at' => $now,
             'cancelled_late' => $now->gt($this->cancellationDeadline()),
+            'cancelled_by' => $by?->id,
         ]);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
     }
 
     /** @return BelongsTo<Client, $this> */

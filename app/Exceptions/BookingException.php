@@ -40,6 +40,16 @@ class BookingException extends RuntimeException
         return new self('Ky rezervim është anuluar tashmë.');
     }
 
+    public static function notPending(): self
+    {
+        return new self('Kjo pako nuk është në pritje të pagesës.');
+    }
+
+    public static function cannotRenew(): self
+    {
+        return new self('Vetëm pakot aktive ose në pritje mund të vazhdohen.');
+    }
+
     public static function classAlreadyStarted(): self
     {
         return new self('Kjo klasë ka filluar tashmë, nuk mund të anulohet.');
