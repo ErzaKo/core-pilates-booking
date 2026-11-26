@@ -27,6 +27,9 @@ class Membership extends Model
         'price_cents',
         'paid_at',
         'cancelled_at',
+        'created_by',
+        'paid_by',
+        'cancelled_by',
     ];
 
     protected function casts(): array
@@ -50,21 +53,81 @@ class Membership extends Model
         return Carbon::parse($startsOn)->addMonthNoOverflow()->subDay()->startOfDay();
     }
 
+    public function holdsSpot(): bool
+    {
+        return in_array($this->status, MembershipStatus::holdingSpot(), true);
+    }
+
     /**
-     * Cancel the monthly package and free the spot for everyone else.
+     * The period is over (last day was before today).
+     */
+    public function hasEnded(?CarbonInterface $today = null): bool
+    {
+        return $this->ends_on->lt(Carbon::parse($today ?? Carbon::today())->startOfDay());
+    }
+
+    /**
+     * Status to show: a pending/active package whose period is over shows as expired.
+     */
+    public function displayStatus(?CarbonInterface $today = null): MembershipStatus
+    {
+        return $this->holdsSpot() && $this->hasEnded($today) ? MembershipStatus::Expired : $this->status;
+    }
+
+    /**
+     * The client paid at the studio: pending → active.
      *
      * @throws BookingException
      */
-    public function cancel(?CarbonInterface $now = null): void
+    public function markPaid(?User $by = null, ?CarbonInterface $now = null): void
     {
-        if (! in_array($this->status, MembershipStatus::holdingSpot(), true)) {
+        if ($this->status !== MembershipStatus::Pending) {
+            throw BookingException::notPending();
+        }
+
+        $this->update([
+            'status' => MembershipStatus::Active,
+            'paid_at' => $now ?? Carbon::now(),
+            'paid_by' => $by?->id,
+        ]);
+    }
+
+    /**
+     * Cancel the monthly package and free the spot for everyone else.
+     *
+     * @param  User|null  $by  the admin who cancelled it
+     *
+     * @throws BookingException
+     */
+    public function cancel(?CarbonInterface $now = null, ?User $by = null): void
+    {
+        if (! $this->holdsSpot()) {
             throw BookingException::alreadyCancelled();
         }
 
         $this->update([
             'status' => MembershipStatus::Cancelled,
             'cancelled_at' => $now ?? Carbon::now(),
+            'cancelled_by' => $by?->id,
         ]);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function paidBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'paid_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
     }
 
     /** @return BelongsTo<Client, $this> */
