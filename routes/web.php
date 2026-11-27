@@ -12,10 +12,13 @@ Route::get('/', function () {
 });
 
 // Public booking (no account). Links use the secret token, never the id.
-Route::post('/rezervo/seance', [BookingController::class, 'store'])->name('bookings.store');
-Route::get('/rezervimi/{booking:token}', [BookingController::class, 'show'])->name('bookings.show');
+// Forms are protected against bots and limited per IP address.
+Route::middleware(['throttle:bookings', 'spam'])->group(function () {
+    Route::post('/rezervo/seance', [BookingController::class, 'store'])->name('bookings.store');
+    Route::post('/rezervo/mujore', [MembershipController::class, 'store'])->name('memberships.store');
+});
 
-Route::post('/rezervo/mujore', [MembershipController::class, 'store'])->name('memberships.store');
+Route::get('/rezervimi/{booking:token}', [BookingController::class, 'show'])->name('bookings.show');
 Route::get('/anetaresimi/{membership:token}', [MembershipController::class, 'show'])->name('memberships.show');
 
 // Studio admin. Login only: accounts are created with `php artisan admin:create`.
