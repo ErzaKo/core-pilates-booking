@@ -262,12 +262,12 @@ class BookingTest extends TestCase
      */
     private function clientData(array $overrides = []): array
     {
-        return [
+        return $this->asHumanForm([
             'first_name' => 'Arta',
             'last_name' => 'Krasniqi',
             'phone' => '044 123 456',
             ...$overrides,
-        ];
+        ]);
     }
 
     /**

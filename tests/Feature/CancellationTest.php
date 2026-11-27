@@ -89,7 +89,13 @@ class CancellationTest extends TestCase
     public function test_the_same_client_can_book_again_after_cancelling(): void
     {
         $this->travelTo(Carbon::parse('2026-11-30 08:00'));
-        $data = ['time_slot_id' => $this->mon10->id, 'date' => '2026-11-30', 'first_name' => 'Arta', 'last_name' => 'Krasniqi', 'phone' => '044 123 456'];
+        $data = $this->asHumanForm([
+            'time_slot_id' => $this->mon10->id,
+            'date' => '2026-11-30',
+            'first_name' => 'Arta',
+            'last_name' => 'Krasniqi',
+            'phone' => '044 123 456',
+        ]);
 
         $this->post(route('bookings.store'), $data);
         Booking::sole()->cancel();

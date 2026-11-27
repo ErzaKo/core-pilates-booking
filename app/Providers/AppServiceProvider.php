@@ -2,11 +2,19 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /** Booking attempts allowed from one IP address. */
+    public const BOOKINGS_PER_MINUTE = 5;
+
+    public const BOOKINGS_PER_DAY = 30;
+
     /**
      * Register any application services.
      */
@@ -22,5 +30,25 @@ class AppServiceProvider extends ServiceProvider
     {
         // Dates in Albanian, e.g. "e hënë, 30 nëntor".
         Carbon::setLocale(config('app.locale'));
+
+        $this->configureRateLimits();
+    }
+
+    /**
+     * Public booking forms: enough for a family booking together, too few for
+     * a bot to fill the classes. Shows a friendly message instead of an error page.
+     */
+    private function configureRateLimits(): void
+    {
+        RateLimiter::for('bookings', function (Request $request) {
+            $tooMany = fn () => back()->withInput()->withErrors([
+                'booking' => 'Keni bërë shumë rezervime për pak kohë. Ju lutem provoni përsëri më vonë ose na telefononi.',
+            ]);
+
+            return [
+                Limit::perMinute(self::BOOKINGS_PER_MINUTE)->by('minute|'.$request->ip())->response($tooMany),
+                Limit::perDay(self::BOOKINGS_PER_DAY)->by('day|'.$request->ip())->response($tooMany),
+            ];
+        });
     }
 }
