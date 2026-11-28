@@ -43,5 +43,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/pako-mujore/{membership}/paguar', [Admin\MembershipController::class, 'markPaid'])->name('memberships.paid');
         Route::post('/pako-mujore/{membership}/vazhdo', [Admin\MembershipController::class, 'renew'])->name('memberships.renew');
         Route::post('/pako-mujore/{membership}/anulo', [Admin\MembershipController::class, 'cancel'])->name('memberships.cancel');
+
+        // Settings: schedule, instructors, prices
+        Route::get('/cilesimet', [Admin\SettingsController::class, 'index'])->name('settings.index');
+        Route::post('/cilesimet/orari', [Admin\SettingsController::class, 'storeSlot'])->name('settings.slots.store');
+        Route::put('/cilesimet/orari/{timeSlot}', [Admin\SettingsController::class, 'updateSlot'])->name('settings.slots.update');
+        Route::post('/cilesimet/orari/{timeSlot}/statusi', [Admin\SettingsController::class, 'toggleSlot'])->name('settings.slots.toggle');
+        Route::post('/cilesimet/instruktoret', [Admin\SettingsController::class, 'storeInstructor'])->name('settings.instructors.store');
+        Route::put('/cilesimet/instruktoret/{instructor}', [Admin\SettingsController::class, 'updateInstructor'])->name('settings.instructors.update');
+        Route::post('/cilesimet/instruktoret/{instructor}/statusi', [Admin\SettingsController::class, 'toggleInstructor'])->name('settings.instructors.toggle');
+        Route::put('/cilesimet/cmimet/{package}', [Admin\SettingsController::class, 'updatePrice'])->name('settings.prices.update');
     });
 });

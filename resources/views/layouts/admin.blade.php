@@ -41,6 +41,7 @@
                         $links = [
                             ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'label' => 'Orari ditor', 'badge' => null],
                             ['route' => 'admin.memberships.index', 'active' => 'admin.memberships.*', 'label' => 'Pako mujore', 'badge' => $pendingPayments ?: null],
+                            ['route' => 'admin.settings.index', 'active' => 'admin.settings.*', 'label' => 'Cilësimet', 'badge' => null],
                         ];
                     @endphp
                     @foreach ($links as $link)
@@ -49,7 +50,7 @@
                         @endphp
                         <a href="{{ route($link['route']) }}" @if ($isActive) aria-current="page" @endif
                            @class([
-                               'focus-ring flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition sm:flex-none',
+                               'focus-ring flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition sm:flex-none sm:px-4',
                                'bg-white text-espresso shadow-sm' => $isActive,
                                'text-taupe hover:text-espresso' => ! $isActive,
                            ])>
