@@ -14,13 +14,7 @@
             </a>
             <p class="mt-5 font-display text-lg italic text-taupe">Qetësi në hapësirë, fuqi në çdo lëvizje.</p>
 
-            <div class="mx-auto mt-8 flex w-24 items-center gap-2" aria-hidden="true">
-                <span class="h-px flex-1 bg-linen"></span>
-                <span class="h-2 w-1.5 rounded-full border border-taupe/50"></span>
-                <span class="h-px flex-1 bg-linen"></span>
-            </div>
-
-            <h1 class="mt-8 font-display text-4xl leading-[1.1] text-espresso sm:text-5xl">
+            <h1 class="mt-10 font-display text-4xl leading-[1.1] text-espresso sm:text-5xl">
                 Rezervoni vendin tuaj <span class="italic text-taupe">në reformer</span>
             </h1>
             <p class="mx-auto mt-4 max-w-md text-base leading-relaxed text-taupe-dark">
