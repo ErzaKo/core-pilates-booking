@@ -2,35 +2,83 @@
 <html lang="sq">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'Admin') · {{ config('app.name') }}</title>
+    <meta name="theme-color" content="#fbf7f1">
+    <title>@yield('title', 'Admin') · Core Pilates</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=fraunces:400,500,600|manrope:400,500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
-    {{-- Basic layout; the real design comes in the admin UI task. --}}
+<body class="min-h-screen bg-cream font-sans text-espresso antialiased">
     @auth
-        <header class="flex flex-wrap items-center justify-between gap-3 border-b bg-white px-6 py-3">
-            <nav class="flex items-center gap-4">
-                <span class="font-semibold">{{ config('app.name') }}</span>
-                <a href="{{ route('admin.dashboard') }}" @class(['underline' => request()->routeIs('admin.dashboard')])>Orari ditor</a>
-                <a href="{{ route('admin.memberships.index') }}" @class(['underline' => request()->routeIs('admin.memberships.*')])>Pako mujore</a>
-            </nav>
-            <form method="POST" action="{{ route('admin.logout') }}" class="flex items-center gap-3">
-                @csrf
-                <span class="text-sm">{{ auth()->user()->name }}</span>
-                <button type="submit" class="text-sm underline">Dil</button>
-            </form>
+        <header class="sticky top-0 z-20 border-b border-linen bg-cream/90 backdrop-blur">
+            <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+                <a href="{{ route('admin.dashboard') }}" class="focus-ring flex items-center gap-3 rounded-lg">
+                    <img src="{{ asset('images/logo.png') }}" alt="Core Pilates Studio" class="h-8 w-auto" width="565" height="250">
+                    <span class="hidden rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-taupe sm:inline">Admin</span>
+                </a>
+
+                <form method="POST" action="{{ route('admin.logout') }}" class="flex items-center gap-3 sm:order-last">
+                    @csrf
+                    <span class="hidden text-sm text-taupe-dark sm:inline">{{ auth()->user()->name }}</span>
+                    <span class="grid h-8 w-8 place-items-center rounded-full bg-ring text-xs font-bold text-taupe-dark sm:hidden" aria-hidden="true">
+                        {{ \App\Support\Initials::from(auth()->user()->name) }}
+                    </span>
+                    <button type="submit" class="focus-ring rounded-full border border-linen bg-white/70 px-3 py-1.5 text-sm font-medium text-taupe-dark transition hover:border-taupe">
+                        Dil
+                    </button>
+                </form>
+
+                <nav class="flex w-full gap-1 rounded-full bg-sand p-1 sm:w-auto" aria-label="Menyja">
+                    @php
+                        $links = [
+                            ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'label' => 'Orari ditor', 'badge' => null],
+                            ['route' => 'admin.memberships.index', 'active' => 'admin.memberships.*', 'label' => 'Pako mujore', 'badge' => $pendingPayments ?: null],
+                        ];
+                    @endphp
+                    @foreach ($links as $link)
+                        @php
+                            $isActive = request()->routeIs($link['active']);
+                        @endphp
+                        <a href="{{ route($link['route']) }}" @if ($isActive) aria-current="page" @endif
+                           @class([
+                               'focus-ring flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition sm:flex-none',
+                               'bg-white text-espresso shadow-sm' => $isActive,
+                               'text-taupe hover:text-espresso' => ! $isActive,
+                           ])>
+                            {{ $link['label'] }}
+                            @if ($link['badge'])
+                                <span class="grid h-5 min-w-5 place-items-center rounded-full bg-wood px-1.5 text-[0.7rem] font-bold text-white"
+                                      title="{{ $link['badge'] }} në pritje të pagesës">{{ $link['badge'] }}</span>
+                            @endif
+                        </a>
+                    @endforeach
+                </nav>
+            </div>
         </header>
     @endauth
 
-    <main class="mx-auto max-w-5xl p-6">
+    <main class="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
         @if (session('status'))
-            <p role="status" class="mb-4 rounded border border-green-300 bg-green-50 p-3">{{ session('status') }}</p>
+            <div role="status" x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 6000)" x-transition.opacity
+                 class="mb-6 flex items-start gap-3 rounded-2xl border border-taupe/20 bg-white p-4 shadow-sm">
+                <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-taupe text-cream">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+                </span>
+                <p class="flex-1 text-sm font-medium">{{ session('status') }}</p>
+                <button type="button" @click="show = false" class="focus-ring rounded text-taupe hover:text-espresso" aria-label="Mbyll">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
         @endif
 
         @error('booking')
-            <p role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3">{{ $message }}</p>
+            <div role="alert" class="mb-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">
+                <svg class="mt-0.5 h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+                <p class="text-sm font-medium">{{ $message }}</p>
+            </div>
         @enderror
 
         @yield('content')
