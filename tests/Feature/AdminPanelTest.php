@@ -94,6 +94,63 @@ class AdminPanelTest extends TestCase
         $this->get(route('home'))->assertDontSee('/admin');
     }
 
+    public function test_a_cancelled_booking_can_be_deleted(): void
+    {
+        $booking = Booking::factory()->cancelled()->create(['time_slot_id' => $this->mon10->id, 'date' => '2026-11-30']);
+
+        $this->actingAs($this->adriana)
+            ->get(route('admin.dashboard'))
+            ->assertSee('Fshi rezervimin e anuluar');
+
+        $this->delete(route('admin.bookings.destroy', $booking))
+            ->assertSessionHas('status', "Rezervimi i anuluar i {$booking->client->fullName()} u fshi.");
+
+        $this->assertModelMissing($booking);
+        // The client record stays, so their other bookings and history are kept.
+        $this->assertModelExists($booking->client);
+    }
+
+    public function test_an_active_booking_cannot_be_deleted(): void
+    {
+        $booking = Booking::factory()->create(['time_slot_id' => $this->mon10->id, 'date' => '2026-11-30']);
+
+        $this->actingAs($this->adriana)
+            ->delete(route('admin.bookings.destroy', $booking))
+            ->assertSessionHasErrors(['booking' => 'Vetëm rezervimet e anuluara mund të fshihen. Anulojeni së pari.']);
+
+        $this->assertModelExists($booking);
+    }
+
+    public function test_only_cancelled_monthly_packages_can_be_deleted(): void
+    {
+        $cancelled = Membership::factory()->create([
+            'time_slot_id' => $this->mon10->id, 'status' => MembershipStatus::Cancelled,
+            'starts_on' => '2026-11-30', 'ends_on' => '2026-12-29', 'cancelled_at' => now(), 'cancelled_by' => $this->adriana->id,
+        ]);
+        $active = Membership::factory()->active()->create(['time_slot_id' => $this->mon10->id]);
+
+        $this->actingAs($this->adriana)
+            ->get(route('admin.memberships.index', ['filter' => 'cancelled']))
+            ->assertSeeText('Anuluar 30.11.2026, nga Adriana Salihu')
+            ->assertSeeText('Fshi');
+
+        $this->delete(route('admin.memberships.destroy', $active))
+            ->assertSessionHasErrors(['booking' => 'Vetëm pakot e anuluara mund të fshihen. Anulojeni së pari.']);
+        $this->assertModelExists($active);
+
+        $this->delete(route('admin.memberships.destroy', $cancelled))
+            ->assertSessionHas('status', "Pako e anuluar e {$cancelled->client->fullName()} u fshi.");
+        $this->assertModelMissing($cancelled);
+    }
+
+    public function test_guests_cannot_delete(): void
+    {
+        $booking = Booking::factory()->cancelled()->create(['time_slot_id' => $this->mon10->id]);
+
+        $this->delete(route('admin.bookings.destroy', $booking))->assertRedirect(route('admin.login'));
+        $this->assertModelExists($booking);
+    }
+
     public function test_the_day_view_can_show_another_date(): void
     {
         $this->actingAs($this->adriana);

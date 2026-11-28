@@ -137,6 +137,23 @@
                         <p class="mt-2 text-xs text-taupe">Paguar {{ $membership->paid_at->format('d.m.Y') }}, konfirmuar nga {{ $membership->paidBy->name }}</p>
                     @endif
 
+                    @if ($membership->status === \App\Enums\MembershipStatus::Cancelled)
+                        <div class="mt-4 flex items-center justify-between gap-2 border-t border-linen/70 pt-4 text-sm">
+                            <span class="text-taupe">
+                                Anuluar {{ $membership->cancelled_at?->format('d.m.Y') }}@if ($membership->cancelledBy), nga {{ $membership->cancelledBy->name }}@endif
+                            </span>
+                            <form method="POST" action="{{ route('admin.memberships.destroy', $membership) }}"
+                                  data-confirm="Të fshihet përgjithmonë pako e anuluar e {{ $membership->client->fullName() }}?" onsubmit="return confirm(this.dataset.confirm)">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="focus-ring inline-flex items-center gap-1 rounded px-1 font-semibold text-red-700 hover:underline">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+                                    Fshi
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+
                     @if ($membership->holdsSpot())
                         <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-linen/70 pt-4">
                             @if ($pending)
