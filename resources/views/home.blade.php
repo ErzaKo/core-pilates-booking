@@ -10,7 +10,7 @@
 
         <header class="text-center">
             <a href="{{ route('home') }}" class="focus-ring mx-auto block w-fit rounded-xl">
-                <img src="{{ asset('images/logo.png') }}" alt="Core Pilates Studio" class="h-20 w-auto sm:h-24" width="565" height="250">
+                <img src="{{ asset('images/logo.png') }}" alt="Core Pilates Studio" class="h-20 w-auto sm:h-24" width="1000" height="412">
             </a>
             <p class="mt-5 font-display text-lg italic text-taupe">Qetësi në hapësirë, fuqi në çdo lëvizje.</p>
 

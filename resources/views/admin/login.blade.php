@@ -6,7 +6,7 @@
     <div class="relative mx-auto mt-6 max-w-sm sm:mt-16">
         <svg class="pointer-events-none absolute -right-28 -top-24 h-72 w-72 rotate-12 text-ring/40" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><ellipse cx="50" cy="50" rx="32" ry="42"/></svg>
 
-        <img src="{{ asset('images/logo.png') }}" alt="Core Pilates Studio" class="relative mx-auto h-16 w-auto" width="565" height="250">
+        <img src="{{ asset('images/logo.png') }}" alt="Core Pilates Studio" class="relative mx-auto h-16 w-auto" width="1000" height="412">
 
         <div class="relative mt-8 rounded-[2rem] bg-white p-6 shadow-xl shadow-taupe/10 sm:p-8">
             <h1 class="text-center font-display text-3xl text-espresso">Hyrja për stafin</h1>

@@ -40,6 +40,8 @@ class HomePageTest extends TestCase
             ->assertSee('Rezervoni vendin tuaj')
             ->assertSee('Gëzim Sahiti, Ferizaj')
             ->assertSee('@core_pilatesstudioo')
+            ->assertSee('+383 48 566 092')
+            ->assertSee('href="tel:+38348566092"', false)
             ->assertSee('name="website"', false)
             ->assertSee('name="_form_time"', false);
     }

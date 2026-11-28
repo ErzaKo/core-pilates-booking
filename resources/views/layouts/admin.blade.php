@@ -16,16 +16,21 @@
         <header class="sticky top-0 z-20 border-b border-linen bg-cream/90 backdrop-blur">
             <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
                 <a href="{{ route('admin.dashboard') }}" class="focus-ring flex items-center gap-3 rounded-lg">
-                    <img src="{{ asset('images/logo.png') }}" alt="Core Pilates Studio" class="h-8 w-auto" width="565" height="250">
+                    <img src="{{ asset('images/logo.png') }}" alt="Core Pilates Studio" class="h-8 w-auto" width="1000" height="412">
                     <span class="hidden rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-taupe sm:inline">Admin</span>
                 </a>
 
                 <form method="POST" action="{{ route('admin.logout') }}" class="flex items-center gap-3 sm:order-last">
                     @csrf
-                    <span class="hidden text-sm text-taupe-dark sm:inline">{{ auth()->user()->name }}</span>
-                    <span class="grid h-8 w-8 place-items-center rounded-full bg-ring text-xs font-bold text-taupe-dark sm:hidden" aria-hidden="true">
+                    <a href="{{ route('admin.password.edit') }}" title="Ndrysho fjalëkalimin"
+                       class="focus-ring hidden items-center gap-1.5 rounded-full px-2 py-1 text-sm text-taupe-dark transition hover:text-espresso sm:inline-flex">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                        {{ auth()->user()->name }}
+                    </a>
+                    <a href="{{ route('admin.password.edit') }}" aria-label="Llogaria: ndrysho fjalëkalimin"
+                       class="focus-ring grid h-8 w-8 place-items-center rounded-full bg-ring text-xs font-bold text-taupe-dark sm:hidden">
                         {{ \App\Support\Initials::from(auth()->user()->name) }}
-                    </span>
+                    </a>
                     <button type="submit" class="focus-ring rounded-full border border-linen bg-white/70 px-3 py-1.5 text-sm font-medium text-taupe-dark transition hover:border-taupe">
                         Dil
                     </button>
