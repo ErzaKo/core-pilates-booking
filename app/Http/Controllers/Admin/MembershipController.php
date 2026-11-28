@@ -41,7 +41,7 @@ class MembershipController extends Controller
         );
 
         $memberships = $this->filtered(Membership::query(), $filter, Carbon::today())
-            ->with(['client', 'timeSlot.package', 'timeSlot.instructor', 'paidBy', 'createdBy'])
+            ->with(['client', 'timeSlot.package', 'timeSlot.instructor', 'paidBy', 'createdBy', 'cancelledBy'])
             ->orderBy('ends_on')
             ->get();
 
@@ -113,6 +113,21 @@ class MembershipController extends Controller
         }
 
         return back()->with('status', "Pako e {$membership->client->fullName()} u anulua.");
+    }
+
+    /**
+     * Permanently remove a cancelled monthly package (to keep the lists tidy).
+     */
+    public function destroy(Membership $membership): RedirectResponse
+    {
+        if ($membership->status !== MembershipStatus::Cancelled) {
+            return back()->withErrors(['booking' => 'Vetëm pakot e anuluara mund të fshihen. Anulojeni së pari.']);
+        }
+
+        $name = $membership->client->fullName();
+        $membership->delete();
+
+        return back()->with('status', "Pako e anuluar e {$name} u fshi.");
     }
 
     /**

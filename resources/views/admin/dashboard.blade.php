@@ -149,6 +149,16 @@
                                     <span>{{ $booking->cancelled_at->format('d.m H:i') }}</span>
                                     @if ($booking->cancelled_late) <x-admin.badge tone="warning">vonë</x-admin.badge> @endif
                                     @if ($booking->cancelledBy) <span class="text-xs">nga {{ $booking->cancelledBy->name }}</span> @endif
+                                    <form method="POST" action="{{ route('admin.bookings.destroy', $booking) }}" class="ml-auto"
+                                          data-confirm="Të fshihet përgjithmonë rezervimi i anuluar i {{ $booking->client->fullName() }}?" onsubmit="return confirm(this.dataset.confirm)">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="focus-ring inline-flex items-center gap-1 rounded px-1 text-xs font-semibold text-red-700 hover:underline"
+                                                aria-label="Fshi rezervimin e anuluar të {{ $booking->client->fullName() }}">
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+                                            Fshi
+                                        </button>
+                                    </form>
                                 </li>
                             @endforeach
                         </ul>

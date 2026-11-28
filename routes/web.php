@@ -36,6 +36,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Single sessions
         Route::post('/rezervime', [Admin\BookingController::class, 'store'])->name('bookings.store');
         Route::post('/rezervime/{booking}/anulo', [Admin\BookingController::class, 'cancel'])->name('bookings.cancel');
+        Route::delete('/rezervime/{booking}', [Admin\BookingController::class, 'destroy'])->name('bookings.destroy');
 
         // Monthly packages
         Route::get('/pako-mujore', [Admin\MembershipController::class, 'index'])->name('memberships.index');
@@ -43,6 +44,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/pako-mujore/{membership}/paguar', [Admin\MembershipController::class, 'markPaid'])->name('memberships.paid');
         Route::post('/pako-mujore/{membership}/vazhdo', [Admin\MembershipController::class, 'renew'])->name('memberships.renew');
         Route::post('/pako-mujore/{membership}/anulo', [Admin\MembershipController::class, 'cancel'])->name('memberships.cancel');
+        Route::delete('/pako-mujore/{membership}', [Admin\MembershipController::class, 'destroy'])->name('memberships.destroy');
 
         // Settings: schedule, instructors, prices
         Route::get('/cilesimet', [Admin\SettingsController::class, 'index'])->name('settings.index');

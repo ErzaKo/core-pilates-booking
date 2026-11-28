@@ -45,4 +45,20 @@ class BookingController extends Controller
 
         return back()->with('status', $booking->cancelled_late ? "{$message} (anulim i vonë)" : $message);
     }
+
+    /**
+     * Permanently remove a cancelled booking (to keep the lists tidy).
+     * Active bookings must be cancelled first, so a spot is never lost by mistake.
+     */
+    public function destroy(Booking $booking): RedirectResponse
+    {
+        if (! $booking->isCancelled()) {
+            return back()->withErrors(['booking' => 'Vetëm rezervimet e anuluara mund të fshihen. Anulojeni së pari.']);
+        }
+
+        $name = $booking->client->fullName();
+        $booking->delete();
+
+        return back()->with('status', "Rezervimi i anuluar i {$name} u fshi.");
+    }
 }
