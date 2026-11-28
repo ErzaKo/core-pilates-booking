@@ -54,7 +54,7 @@ class BookingTest extends TestCase
         $this->get(route('bookings.show', Booking::sole()))
             ->assertOk()
             ->assertSee('Arta Krasniqi')
-            ->assertSee('e hënë, 30 nëntor 2026')
+            ->assertSee('E hënë, 30 nëntor 2026')
             ->assertSee('10:00')
             ->assertSee('Kaltrina Zejnullahu')
             ->assertSee('15€, paguhet në studio');

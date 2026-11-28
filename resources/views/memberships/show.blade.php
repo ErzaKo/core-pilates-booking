@@ -1,42 +1,46 @@
-@extends('layouts.public')
+@extends('layouts.confirmation')
 
-@section('title', 'Pako mujore e rezervuar')
+@php
+    $slot = $membership->timeSlot;
+    $cancelled = $membership->status === \App\Enums\MembershipStatus::Cancelled;
+    $days = collect($slot->package->weekdays)->map(fn ($day) => now()->isoWeekday($day)->translatedFormat('l'))->implode(', ');
+@endphp
 
-@section('content')
-    @php($slot = $membership->timeSlot)
+@section('title', ($cancelled ? 'Pako mujore e anuluar' : 'Pako mujore e rezervuar').' · Core Pilates Studio')
 
-    @if ($membership->status === \App\Enums\MembershipStatus::Cancelled)
-        <h1 class="text-xl font-semibold">Kjo pako mujore është anuluar</h1>
-    @else
-        <h1 class="text-xl font-semibold">Vendi juaj u rezervua ✓</h1>
+@section('status-icon')
+    @include('partials.status-icon', ['ok' => ! $cancelled])
+@endsection
+
+@section('heading')
+    {{ $cancelled ? 'Kjo pako mujore është anuluar' : 'Vendi juaj u rezervua' }}
+@endsection
+
+@section('subheading')
+    @unless ($cancelled)
+        Mirë se vini, {{ $membership->client->first_name }}!
+    @endunless
+@endsection
+
+@section('details')
+    @include('partials.confirmation-row', ['label' => 'Emri', 'value' => $membership->client->fullName()])
+    @include('partials.confirmation-row', ['label' => 'Pako', 'value' => $slot->package->name])
+    @include('partials.confirmation-row', ['label' => 'Ditët', 'value' => $days])
+    @include('partials.confirmation-row', ['label' => 'Ora', 'value' => $slot->startTime()])
+    @if ($slot->instructor)
+        @include('partials.confirmation-row', ['label' => 'Instruktorja', 'value' => $slot->instructor->name])
     @endif
+    @include('partials.confirmation-row', ['label' => 'Periudha', 'value' => $membership->starts_on->translatedFormat('j F').' – '.$membership->ends_on->translatedFormat('j F Y')])
+    @include('partials.confirmation-row', ['label' => 'Çmimi', 'value' => number_format($membership->price_cents / 100, 0).'€ / muaj, paguhet në studio'])
+    @include('partials.confirmation-row', ['label' => 'Statusi', 'value' => $membership->status->label()])
+@endsection
 
-    <dl class="mt-4 space-y-2">
-        <div><dt class="inline font-medium">Emri:</dt> <dd class="inline">{{ $membership->client->fullName() }}</dd></div>
-        <div><dt class="inline font-medium">Pako:</dt> <dd class="inline">{{ $slot->package->name }}</dd></div>
-        <div>
-            <dt class="inline font-medium">Ditët:</dt>
-            <dd class="inline">
-                {{ collect($slot->package->weekdays)->map(fn ($day) => now()->isoWeekday($day)->translatedFormat('l'))->implode(', ') }}
-            </dd>
-        </div>
-        <div><dt class="inline font-medium">Ora:</dt> <dd class="inline">{{ $slot->startTime() }}</dd></div>
-        @if ($slot->instructor)
-            <div><dt class="inline font-medium">Instruktorja:</dt> <dd class="inline">{{ $slot->instructor->name }}</dd></div>
-        @endif
-        <div>
-            <dt class="inline font-medium">Periudha:</dt>
-            <dd class="inline">{{ $membership->starts_on->translatedFormat('j F') }} – {{ $membership->ends_on->translatedFormat('j F Y') }}</dd>
-        </div>
-        <div><dt class="inline font-medium">Çmimi:</dt> <dd class="inline">{{ number_format($membership->price_cents / 100, 0) }}€ / muaj, paguhet në studio</dd></div>
-        <div><dt class="inline font-medium">Statusi:</dt> <dd class="inline">{{ $membership->status->label() }}</dd></div>
-    </dl>
-
+@section('notes')
     @if ($membership->status === \App\Enums\MembershipStatus::Pending)
-        <p class="mt-4">Vendi juaj konfirmohet pasi të bëni pagesën në studio.</p>
+        <p class="rounded-2xl bg-sand px-4 py-3 font-medium text-espresso">Vendi juaj konfirmohet pasi të bëni pagesën në studio.</p>
     @endif
 
-    @if (in_array($membership->status, \App\Enums\MembershipStatus::holdingSpot(), true))
+    @if ($membership->holdsSpot())
         @include('partials.cancellation-note')
     @endif
 @endsection
