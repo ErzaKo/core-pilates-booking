@@ -36,6 +36,10 @@ class MembershipController extends Controller
     {
         $filter = array_key_exists($request->query('filter'), self::FILTERS) ? $request->query('filter') : 'pending';
 
+        $counts = collect(self::FILTERS)->map(
+            fn ($label, $key) => $this->filtered(Membership::query(), $key, Carbon::today())->count()
+        );
+
         $memberships = $this->filtered(Membership::query(), $filter, Carbon::today())
             ->with(['client', 'timeSlot.package', 'timeSlot.instructor', 'paidBy', 'createdBy'])
             ->orderBy('ends_on')
@@ -44,6 +48,7 @@ class MembershipController extends Controller
         return view('admin.memberships.index', [
             'filter' => $filter,
             'filters' => self::FILTERS,
+            'counts' => $counts,
             'memberships' => $memberships,
             'slots' => TimeSlot::query()
                 ->with(['package', 'instructor'])

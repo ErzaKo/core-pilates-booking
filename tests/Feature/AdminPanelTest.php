@@ -72,13 +72,13 @@ class AdminPanelTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('E hënë, 30 nëntor 2026')
-            ->assertSeeInOrder(['10:00 · Kaltrina Zejnullahu', '2/8 të zëna', '6 të lira'])
-            ->assertSee('Blerta Hoxha')
+            ->assertSeeTextInOrder(['10:00', 'Kaltrina Zejnullahu', '2/8 të zëna', '6 të lira'])
+            ->assertSeeTextInOrder(['Blerta Hoxha', '+38344000111', 'Mujore', 'Aktive'])
             ->assertSee('href="tel:+38344000111"', false)
-            ->assertSee('Mujore (Aktive)')
-            ->assertSee('Arta Krasniqi')
-            ->assertSee('Seancë (online)')
-            ->assertSeeInOrder(['15:00', '16:00', '17:00', '21:00']);
+            ->assertSeeTextInOrder(['Arta Krasniqi', 'online', 'Seancë', 'Anulo'])
+            ->assertSeeTextInOrder(['15:00', '16:00', '17:00', '21:00'])
+            // Day summary: 5 classes, 2 booked, 38 free
+            ->assertSeeTextInOrder(['Klasa', '5', 'Të rezervuara', '2', 'Vende të lira', '38']);
     }
 
     public function test_the_day_view_can_show_another_date(): void
@@ -87,8 +87,8 @@ class AdminPanelTest extends TestCase
 
         $this->get(route('admin.dashboard', ['data' => '2026-12-01']))
             ->assertSee('E martë, 1 dhjetor 2026')
-            ->assertSee('14:00 · Adriana Salihu')
-            ->assertDontSee('10:00 ·');
+            ->assertSeeTextInOrder(['14:00', 'Adriana Salihu', '18:00', '20:00'])
+            ->assertDontSeeText('10:00');
 
         $this->get(route('admin.dashboard', ['data' => '2026-12-05']))
             ->assertSee('Nuk ka klasa në këtë ditë.');
@@ -131,7 +131,7 @@ class AdminPanelTest extends TestCase
         $booking = Booking::sole();
         $this->assertTrue($booking->createdBy->is($this->adriana));
 
-        $this->get(route('admin.dashboard'))->assertSee('Seancë (shtuar nga Adriana Salihu)');
+        $this->get(route('admin.dashboard'))->assertSeeText('shtuar nga Adriana Salihu');
     }
 
     public function test_the_studio_can_book_beyond_the_one_week_window(): void
@@ -349,11 +349,26 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('Arta Krasniqi')
             ->assertSee('3x në javë · 10:00')
-            ->assertSee('30.11.2026 – 29.12.2026')
+            ->assertSee('30.11 – 29.12.2026')
             ->assertSee('Në pritje')
             ->assertSee('Shëno si e paguar')
             ->assertSee('Shto pako mujore')
             ->assertSee('2x në javë · 18:00 · Kaltrina Zejnullahu');
+    }
+
+    public function test_the_menu_shows_how_many_packages_wait_for_payment(): void
+    {
+        Membership::factory()->count(2)->create([
+            'time_slot_id' => $this->mon10->id, 'starts_on' => '2026-11-30', 'ends_on' => '2026-12-29',
+        ]);
+        Membership::factory()->active()->create(['time_slot_id' => $this->mon10->id]);
+
+        $this->actingAs($this->adriana)
+            ->get(route('admin.dashboard'))
+            ->assertSee('title="2 në pritje të pagesës"', false);
+
+        $this->get(route('admin.memberships.index'))
+            ->assertViewHas('counts', fn ($counts) => $counts['pending'] === 2 && $counts['active'] === 1);
     }
 
     public function test_an_ended_package_shows_as_expired(): void

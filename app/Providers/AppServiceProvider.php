@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Enums\MembershipStatus;
+use App\Models\Membership;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,6 +35,13 @@ class AppServiceProvider extends ServiceProvider
         Carbon::setLocale(config('app.locale'));
 
         $this->configureRateLimits();
+
+        // Badge in the admin menu: monthly packages still waiting for payment.
+        View::composer('layouts.admin', function ($view) {
+            $view->with('pendingPayments', auth()->check()
+                ? Membership::where('status', MembershipStatus::Pending)->whereDate('ends_on', '>=', today())->count()
+                : 0);
+        });
     }
 
     /**
