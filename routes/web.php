@@ -4,12 +4,11 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MembershipController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', HomeController::class)->name('home');
 
 // Public booking (no account). Links use the secret token, never the id.
 // Forms are protected against bots and limited per IP address.

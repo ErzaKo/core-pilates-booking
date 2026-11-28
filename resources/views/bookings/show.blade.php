@@ -1,29 +1,37 @@
-@extends('layouts.public')
+@extends('layouts.confirmation')
 
-@section('title', $booking->isCancelled() ? 'Rezervimi u anulua' : 'Rezervimi u konfirmua')
+@php($slot = $booking->timeSlot)
 
-@section('content')
-    @php($slot = $booking->timeSlot)
+@section('title', ($booking->isCancelled() ? 'Rezervimi u anulua' : 'Rezervimi u konfirmua').' · Core Pilates Studio')
 
-    @if ($booking->isCancelled())
-        <h1 class="text-xl font-semibold">Ky rezervim është anuluar</h1>
-    @else
-        <h1 class="text-xl font-semibold">Rezervimi u konfirmua ✓</h1>
-    @endif
+@section('status-icon')
+    @include('partials.status-icon', ['ok' => ! $booking->isCancelled()])
+@endsection
 
-    <dl class="mt-4 space-y-2">
-        <div><dt class="inline font-medium">Emri:</dt> <dd class="inline">{{ $booking->client->fullName() }}</dd></div>
-        <div><dt class="inline font-medium">Klasa:</dt> <dd class="inline">Reformer Pilates</dd></div>
-        <div><dt class="inline font-medium">Data:</dt> <dd class="inline">{{ $booking->date->translatedFormat('l, j F Y') }}</dd></div>
-        <div><dt class="inline font-medium">Ora:</dt> <dd class="inline">{{ $slot->startTime() }}</dd></div>
-        @if ($slot->instructor)
-            <div><dt class="inline font-medium">Instruktorja:</dt> <dd class="inline">{{ $slot->instructor->name }}</dd></div>
-        @endif
-        <div><dt class="inline font-medium">Çmimi:</dt> <dd class="inline">{{ number_format($booking->price_cents / 100, 0) }}€, paguhet në studio</dd></div>
-    </dl>
+@section('heading')
+    {{ $booking->isCancelled() ? 'Ky rezervim është anuluar' : 'Rezervimi u konfirmua' }}
+@endsection
 
+@section('subheading')
     @unless ($booking->isCancelled())
-        <p class="mt-4">Ruajeni këtë faqe.</p>
+        Shihemi në studio, {{ $booking->client->first_name }}!
+    @endunless
+@endsection
+
+@section('details')
+    @include('partials.confirmation-row', ['label' => 'Emri', 'value' => $booking->client->fullName()])
+    @include('partials.confirmation-row', ['label' => 'Klasa', 'value' => 'Reformer Pilates'])
+    @include('partials.confirmation-row', ['label' => 'Data', 'value' => ucfirst($booking->date->translatedFormat('l, j F Y'))])
+    @include('partials.confirmation-row', ['label' => 'Ora', 'value' => $slot->startTime().' – '.$booking->startsAt()->addMinutes($slot->duration_minutes)->format('H:i')])
+    @if ($slot->instructor)
+        @include('partials.confirmation-row', ['label' => 'Instruktorja', 'value' => $slot->instructor->name])
+    @endif
+    @include('partials.confirmation-row', ['label' => 'Çmimi', 'value' => number_format($booking->price_cents / 100, 0).'€, paguhet në studio'])
+@endsection
+
+@section('notes')
+    @unless ($booking->isCancelled())
+        <p class="rounded-2xl bg-sand px-4 py-3 font-medium text-espresso">Ruajeni këtë faqe (p.sh. me një screenshot).</p>
         @include('partials.cancellation-note', ['deadline' => $booking->cancellationDeadline()])
     @endunless
 @endsection
