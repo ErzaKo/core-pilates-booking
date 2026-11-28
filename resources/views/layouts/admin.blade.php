@@ -20,8 +20,13 @@
                     <span class="hidden rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-taupe sm:inline">Admin</span>
                 </a>
 
-                <form method="POST" action="{{ route('admin.logout') }}" class="flex items-center gap-3 sm:order-last">
+                <form method="POST" action="{{ route('admin.logout') }}" class="flex items-center gap-2 sm:order-last sm:gap-3">
                     @csrf
+                    <a href="{{ route('home') }}" target="_blank" rel="noopener" title="Hap faqen që shohin klientet (në një skedë të re)"
+                       class="focus-ring inline-flex items-center gap-1.5 rounded-full border border-linen bg-white/70 px-2.5 py-1.5 text-sm font-medium text-taupe-dark transition hover:border-taupe sm:px-3">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+                        <span class="sr-only sm:not-sr-only">Faqja e rezervimeve</span>
+                    </a>
                     <a href="{{ route('admin.password.edit') }}" title="Ndrysho fjalëkalimin"
                        class="focus-ring hidden items-center gap-1.5 rounded-full px-2 py-1 text-sm text-taupe-dark transition hover:text-espresso sm:inline-flex">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>

@@ -200,4 +200,24 @@
             </div>
         @endforelse
     </div>
+
+    {{-- The public booking link, ready to share (WhatsApp, Instagram bio) --}}
+    <section class="mt-10 rounded-3xl border border-linen bg-sand/60 p-5" aria-labelledby="share-title"
+             x-data="{ copied: false, copy() { navigator.clipboard?.writeText($refs.link.value).then(() => { this.copied = true; setTimeout(() => this.copied = false, 2500) }) ?? $refs.link.select() } }">
+        <h2 id="share-title" class="font-display text-xl">Linku për klientet</h2>
+        <p class="mt-1 text-sm text-taupe-dark">Dërgojeni në WhatsApp ose vendoseni në bio të Instagramit.</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+            <label for="booking-link" class="sr-only">Linku i rezervimeve</label>
+            <input id="booking-link" x-ref="link" readonly value="{{ route('home') }}" @focus="$el.select()"
+                   class="field min-w-0 flex-1 py-2.5 text-sm">
+            <button type="button" @click="copy()"
+                    class="focus-ring inline-flex items-center gap-1.5 rounded-full bg-taupe px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-taupe-dark">
+                <svg x-show="!copied" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>
+                <svg x-show="copied" x-cloak class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+                <span x-text="copied ? 'U kopjua!' : 'Kopjo linkun'">Kopjo linkun</span>
+            </button>
+            <a href="{{ route('home') }}" target="_blank" rel="noopener"
+               class="focus-ring rounded-full border border-linen bg-white px-4 py-2.5 text-sm font-semibold text-taupe-dark transition hover:border-taupe">Hap faqen</a>
+        </div>
+    </section>
 @endsection
