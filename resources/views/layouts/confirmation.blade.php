@@ -9,7 +9,7 @@
 
     <div class="relative mx-auto max-w-md">
         <a href="{{ route('home') }}" class="focus-ring mx-auto block w-fit rounded-xl">
-            <img src="{{ asset('images/logo.png') }}" alt="Core Pilates Studio" class="h-12 w-auto" width="565" height="250">
+            <img src="{{ asset('images/logo.png') }}" alt="Core Pilates Studio" class="h-12 w-auto" width="1000" height="412">
         </a>
 
         <div class="mt-8 overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-taupe/10">

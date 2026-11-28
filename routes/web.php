@@ -30,6 +30,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+        Route::get('/fjalekalimi', [Admin\PasswordController::class, 'edit'])->name('password.edit');
+        Route::put('/fjalekalimi', [Admin\PasswordController::class, 'update'])->name('password.update');
 
         // Single sessions
         Route::post('/rezervime', [Admin\BookingController::class, 'store'])->name('bookings.store');
