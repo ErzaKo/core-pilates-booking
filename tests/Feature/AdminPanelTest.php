@@ -81,6 +81,19 @@ class AdminPanelTest extends TestCase
             ->assertSeeTextInOrder(['Klasa', '5', 'Të rezervuara', '2', 'Vende të lira', '38']);
     }
 
+    public function test_the_admin_can_open_and_share_the_public_booking_page(): void
+    {
+        $this->actingAs($this->adriana)
+            ->get(route('admin.dashboard'))
+            ->assertSee('href="'.route('home').'" target="_blank" rel="noopener"', false)
+            ->assertSeeText('Faqja e rezervimeve')
+            ->assertSeeText('Linku për klientet')
+            ->assertSee('value="'.route('home').'"', false);
+
+        // The public page never links to the admin panel.
+        $this->get(route('home'))->assertDontSee('/admin');
+    }
+
     public function test_the_day_view_can_show_another_date(): void
     {
         $this->actingAs($this->adriana);
