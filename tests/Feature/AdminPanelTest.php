@@ -151,6 +151,65 @@ class AdminPanelTest extends TestCase
         $this->assertModelExists($booking);
     }
 
+    public function test_the_week_strip_shows_how_full_each_day_is(): void
+    {
+        Booking::factory()->count(3)->create(['time_slot_id' => $this->mon10->id, 'date' => '2026-12-02']);
+
+        $week = $this->actingAs($this->adriana)
+            ->get(route('admin.dashboard'))
+            ->assertSeeText('Java në vazhdim')
+            ->viewData('week');
+
+        $this->assertCount(7, $week);
+        $this->assertSame('2026-11-30', $week[0]['date']->toDateString());
+        $this->assertSame('2026-12-06', $week[6]['date']->toDateString());
+
+        // Wednesday 2 Dec: 5 classes × 8 spots, 3 taken.
+        $this->assertSame(['classes' => 5, 'taken' => 3, 'capacity' => 40], array_intersect_key($week[2], array_flip(['classes', 'taken', 'capacity'])));
+        // Saturday has no classes.
+        $this->assertSame(0, $week[5]['classes']);
+    }
+
+    public function test_every_single_booking_of_the_week_is_listed_in_order(): void
+    {
+        $client = fn (string $name) => Client::factory()->create(['first_name' => $name, 'last_name' => 'Test']);
+        $tue14 = $this->slot('2x në javë', '14:00');
+
+        // Created two days ago, so not "new".
+        $this->travelTo(Carbon::parse('2026-11-28 12:00'));
+        Booking::factory()->create(['client_id' => $client('Earlier')->id, 'time_slot_id' => $tue14->id, 'date' => '2026-12-01']);
+        $this->travelTo(Carbon::parse('2026-11-30 09:00'));
+
+        Booking::factory()->create(['client_id' => $client('Friday')->id, 'time_slot_id' => $this->mon10->id, 'date' => '2026-12-04']);
+        Booking::factory()->create(['client_id' => $client('Today')->id, 'time_slot_id' => $this->mon10->id, 'date' => '2026-11-30']);
+        // Not listed: cancelled, already started (yesterday), outside the 7-day window.
+        Booking::factory()->cancelled()->create(['client_id' => $client('Cancelled')->id, 'time_slot_id' => $this->mon10->id, 'date' => '2026-12-02']);
+        Booking::factory()->create(['client_id' => $client('Past')->id, 'time_slot_id' => $this->mon10->id, 'date' => '2026-11-27']);
+        Booking::factory()->create(['client_id' => $client('Later')->id, 'time_slot_id' => $this->mon10->id, 'date' => '2026-12-07']);
+
+        $response = $this->actingAs($this->adriana)->get(route('admin.dashboard'));
+
+        $this->assertSame(
+            ['Today', 'Earlier', 'Friday'],
+            $response->viewData('upcomingSingles')->map(fn ($b) => $b->client->first_name)->all(),
+        );
+
+        $response->assertSeeText('Seancat e rezervuara këtë javë')
+            ->assertSeeTextInOrder(['E hënë, 30 nëntor', 'Today Test', 'E martë, 1 dhjetor', 'Earlier Test', 'E premte, 4 dhjetor', 'Friday Test'])
+            ->assertSeeText('2 të reja');
+    }
+
+    public function test_the_week_overview_is_shown_even_when_viewing_another_day(): void
+    {
+        Booking::factory()->create(['time_slot_id' => $this->mon10->id, 'date' => '2026-12-04']);
+
+        $response = $this->actingAs($this->adriana)->get(route('admin.dashboard', ['data' => '2026-12-20']));
+
+        $this->assertCount(1, $response->viewData('upcomingSingles'));
+        // 20 Dec is outside the week strip, so no day in it is highlighted.
+        $response->assertDontSee('aria-current="date"', false);
+    }
+
     public function test_the_day_view_can_show_another_date(): void
     {
         $this->actingAs($this->adriana);

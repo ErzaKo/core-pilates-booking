@@ -9,8 +9,10 @@
         $free = $sessions->sum('freeSpots');
     @endphp
 
+    @include('admin.partials.week-overview')
+
     {{-- Date header + navigation --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="mt-10 flex flex-wrap items-end justify-between gap-4 border-t border-linen pt-8">
         <div>
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-taupe">{{ $isToday ? 'Sot' : 'Orari ditor' }}</p>
             <h1 class="mt-1 font-display text-3xl text-espresso sm:text-4xl">{{ ucfirst($date->translatedFormat('l, j F Y')) }}</h1>
