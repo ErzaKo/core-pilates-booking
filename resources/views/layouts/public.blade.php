@@ -9,7 +9,7 @@
     @endif
     <title>@yield('title', 'Core Pilates Studio · Rezervo klasën')</title>
     <meta name="description" content="@yield('description', 'Rezervo klasën tënde të Reformer Pilates në Core Pilates Studio, Ferizaj. Pa llogari, pagesa në studio.')">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    @include('partials.favicons')
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=fraunces:400,500,600|manrope:400,500,600,700&display=swap" rel="stylesheet">

@@ -46,6 +46,19 @@ class HomePageTest extends TestCase
             ->assertSee('name="_form_time"', false);
     }
 
+    public function test_pages_use_the_ring_favicon(): void
+    {
+        foreach ([route('home'), route('admin.login')] as $url) {
+            $this->get($url)
+                ->assertSee('<link rel="icon" href="'.asset('favicon.svg').'" type="image/svg+xml">', false)
+                ->assertSee('<link rel="apple-touch-icon" href="'.asset('apple-touch-icon.png').'">', false);
+        }
+
+        foreach (['favicon.svg', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'icon-512.png', 'site.webmanifest'] as $file) {
+            $this->assertGreaterThan(0, filesize(public_path($file)), "{$file} is empty");
+        }
+    }
+
     public function test_packages_are_listed_single_first_with_prices(): void
     {
         $packages = $this->get(route('home'))->viewData('booking')['packages'];
