@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Core Pilates favicon: the pilates ring from the logo, beige on taupe. -->
+  <rect width="64" height="64" rx="15" fill="#7A6A55"/>
+  <g transform="rotate(-22 32 32)" fill="#E3D0AF">
+    <ellipse cx="32" cy="32" rx="16" ry="23" fill="none" stroke="#E3D0AF" stroke-width="6.5"/>
+    <rect x="10" y="22.5" width="12" height="19" rx="4.5"/>
+    <rect x="42" y="22.5" width="12" height="19" rx="4.5"/>
+  </g>
+</svg>
