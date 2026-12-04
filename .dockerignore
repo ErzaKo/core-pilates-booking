@@ -1,0 +1,25 @@
+# Never ship secrets, local data or build leftovers into the production image.
+.env
+.env.*
+!.env.example
+.git
+.github
+node_modules
+vendor
+public/build
+public/hot
+storage/*.key
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/*
+tests
+.phpunit.cache
+.phpunit.result.cache
+compose.yaml
+Dockerfile
+.dockerignore
+*.log
+.idea
+.vscode

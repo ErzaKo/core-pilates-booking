@@ -7,7 +7,9 @@ use App\Models\Membership;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -33,6 +35,13 @@ class AppServiceProvider extends ServiceProvider
     {
         // Dates in Albanian, e.g. "e hënë, 30 nëntor".
         Carbon::setLocale(config('app.locale'));
+
+        // Live site: every link uses https, and risky database commands
+        // (e.g. migrate:fresh, which wipes all bookings) are refused.
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+        DB::prohibitDestructiveCommands($this->app->isProduction());
 
         $this->configureRateLimits();
 
