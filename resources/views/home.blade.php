@@ -225,6 +225,10 @@
                 <p class="mt-3 text-center text-xs text-taupe">
                     Nëse nuk mund të vini, na njoftoni të paktën {{ config('booking.cancel_hours_before') }} orë para klasës.
                 </p>
+                <p class="mt-2 flex items-start justify-center gap-1.5 text-center text-xs text-taupe/80">
+                    <svg class="mt-px h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    Emri dhe numri juaj përdoren vetëm nga studio për këtë rezervim dhe nuk ndahen me askënd.
+                </p>
             </fieldset>
         </form>
 

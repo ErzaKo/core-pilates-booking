@@ -19,6 +19,8 @@ class AuthController extends Controller
 {
     private const MAX_ATTEMPTS = 5;
 
+    private const MAX_ATTEMPTS_PER_IP = 20;
+
     public function create(): View
     {
         return view('admin.login');
@@ -35,18 +37,24 @@ class AuthController extends Controller
             'password.required' => 'Ju lutem shkruani fjalëkalimin.',
         ]);
 
+        // Two limits: per email (guessing one person's password) and per IP
+        // (trying many different emails from the same connection).
         $throttleKey = Str::lower($credentials['email']).'|'.$request->ip();
+        $ipKey = 'admin-login-ip|'.$request->ip();
 
-        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
-            $minutes = (int) ceil(RateLimiter::availableIn($throttleKey) / 60);
+        foreach ([[$throttleKey, self::MAX_ATTEMPTS], [$ipKey, self::MAX_ATTEMPTS_PER_IP]] as [$key, $max]) {
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                $minutes = (int) ceil(RateLimiter::availableIn($key) / 60);
 
-            throw ValidationException::withMessages([
-                'email' => "Shumë përpjekje. Provoni përsëri pas {$minutes} minutash.",
-            ]);
+                throw ValidationException::withMessages([
+                    'email' => "Shumë përpjekje. Provoni përsëri pas {$minutes} minutash.",
+                ]);
+            }
         }
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($throttleKey, 60 * 5);
+            RateLimiter::hit($ipKey, 60 * 15);
 
             throw ValidationException::withMessages([
                 'email' => 'Email-i ose fjalëkalimi është i gabuar.',

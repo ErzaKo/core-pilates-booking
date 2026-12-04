@@ -1,2 +1,6 @@
+# The booking page may appear in search results.
+# The admin panel and clients' personal confirmation pages must not.
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /rezervimi/
+Disallow: /anetaresimi/
