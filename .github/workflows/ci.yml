@@ -87,3 +87,23 @@ jobs:
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: railway up --service app --ci
+
+      - name: Check the live site
+        # After the new version goes live, the real pages must load. If not,
+        # this step fails and GitHub emails the repo owner straight away.
+        env:
+          LIVE_URL: https://corepilates.up.railway.app
+        run: |
+          sleep 60
+          for attempt in $(seq 1 20); do
+            home=$(curl -s -o /tmp/home.html -w '%{http_code}' "$LIVE_URL/")
+            admin=$(curl -s -o /dev/null -w '%{http_code}' "$LIVE_URL/admin/login")
+            echo "attempt $attempt: home=$home admin=$admin"
+            if [ "$home" = "200" ] && [ "$admin" = "200" ] && grep -q "Rezervoni vendin" /tmp/home.html; then
+              echo "✅ Live site is up"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "❌ The live site is not loading correctly after the deploy"
+          exit 1

@@ -32,7 +32,7 @@ In the **Core Pilates** project:
 APP_KEY=base64:...            # docker compose exec laravel.test php artisan key:generate --show
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+APP_URL=https://corepilates.up.railway.app   # the exact public domain (see note below)
 PORT=8080
 
 DB_CONNECTION=mysql
@@ -51,6 +51,10 @@ SESSION_SECURE_COOKIE=true
 
 Language (`sq`), timezone (`Europe/Belgrade`) and the studio's contact details are built-in defaults,
 so they don't need variables.
+
+> **`APP_URL` must be the exact public domain.** In production the app only answers to that
+> domain (plus Railway's health checker), so if the domain is renamed or a custom domain is
+> added, update `APP_URL` too, or visitors get "400 Bad Request".
 
 ### 2. Deploy token
 
