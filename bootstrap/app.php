@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Middleware\ProtectAgainstSpam;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,8 +19,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
 
         // Railway (like most hosts) sits behind a proxy. Trust it so the app
-        // sees each visitor's real IP, which the per-IP rate limits rely on.
-        $middleware->trustProxies(at: '*');
+        // sees each visitor's real IP (the per-IP rate limits rely on it) and
+        // that the visit was https. The forwarded host/port are NOT trusted,
+        // so nobody can make the app build links to another domain.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
+        );
+
+        // Outside local development, only answer to the site's own domain (APP_URL)
+        // and to Railway's health checker, which calls /up with its own hostname.
+        $middleware->trustHosts(at: ['^healthcheck\.railway\.app$']);
+
+        $middleware->web(append: [
+            SecurityHeaders::class,
+        ]);
 
         $middleware->alias([
             'spam' => ProtectAgainstSpam::class,
