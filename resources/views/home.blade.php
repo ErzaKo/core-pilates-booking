@@ -232,6 +232,8 @@
             </fieldset>
         </form>
 
+        @include('partials.studio-gallery')
+
         @include('partials.public-footer')
     </main>
 </div>
