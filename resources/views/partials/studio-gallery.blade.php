@@ -22,7 +22,7 @@
             Hapësira <span class="italic text-taupe">jonë</span>
         </h2>
         <p class="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-taupe-dark">
-            E qetë, e ngrohtë dhe e menduar për çdo lëvizje.
+            Një hapësirë e krijuar për lëvizje, qetësi dhe mirëqenie.
         </p>
     </div>
 
