@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MembershipController;
@@ -57,3 +58,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/cilesimet/cmimet/{package}', [Admin\SettingsController::class, 'updatePrice'])->name('settings.prices.update');
     });
 });
+
+// Nightly backup download for GitHub Actions (secret token, see config/backup.php).
+Route::get('/backup', BackupController::class)->middleware('throttle:10,1')->name('backup');

@@ -84,3 +84,51 @@ php artisan admin:create          # once per admin; asks for name, email and pas
 - Ship a change: branch → PR (tests run) → merge → deployed automatically.
 - Logs: Railway → `app` → **Deployments → View logs**.
 - Redeploy without changes: GitHub → **Actions → Tests & deploy → Run workflow**.
+
+## Backups
+
+Railway's Hobby plan can't make database backups, and the database must stay
+private (turning on MySQL "Public Access" makes Railway drop support for it).
+So the app backs itself up:
+
+- Every night, GitHub Actions (`.github/workflows/backup.yml`) downloads all
+  studio data from `/backup` using a secret token, encrypts it with a
+  passphrase (AES-256, gpg) and keeps it for **30 days** under
+  **Actions → Nightly backup → (a run) → Artifacts**.
+- `/backup` returns 404 unless the request has the right token.
+- Sessions, cache and queues are not included; everything else is: clients,
+  bookings, memberships, admins (password hashes), schedule and prices.
+
+### Setup (once)
+
+1. Make two long random values (run twice, keep both in a password manager):
+   ```
+   php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+   ```
+2. Railway → `app` → **Variables** → add `BACKUP_TOKEN` = the first value.
+3. GitHub → **Settings → Secrets and variables → Actions** (where
+   `RAILWAY_TOKEN` is) → add secrets `BACKUP_TOKEN` (same first value) and
+   `BACKUP_PASSPHRASE` (the second one).
+4. GitHub → **Actions → Nightly backup → Run workflow**. It must go green, and
+   the run must show a `core-pilates-YYYY-MM-DD.json.gpg` artifact.
+
+Without `BACKUP_PASSPHRASE` the backups **cannot be opened**: never lose it.
+
+### Restore
+
+This replaces **all** current data with the backup.
+
+1. Download the artifact (a .zip) from the run you want and unzip it.
+2. Decrypt it (Git Bash; asks for `BACKUP_PASSPHRASE`):
+   ```
+   gpg -o backup.json -d core-pilates-YYYY-MM-DD.json.gpg
+   ```
+3. Send it into the live app (PowerShell, from the project folder):
+   ```
+   Get-Content backup.json -Raw | railway.cmd ssh --service app -- php artisan backup:restore - --force
+   ```
+   It prints the rows restored per table and `Backup restored.`
+4. Delete `backup.json` and the .zip: they contain clients' personal data.
+
+Locally (Sail) the same file restores with
+`./vendor/bin/sail artisan backup:restore backup.json`.
