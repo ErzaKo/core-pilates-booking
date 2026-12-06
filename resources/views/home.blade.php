@@ -93,7 +93,7 @@
                 {{-- Monthly: explain what is being reserved --}}
                 <template x-if="isMonthly">
                     <p class="mt-5 rounded-2xl bg-sand p-4 text-sm leading-relaxed text-taupe-dark">
-                        Vendi juaj mbahet <strong class="text-espresso" x-text="pkg.days.toLowerCase()"></strong>
+                        Klasa juaj: <strong class="text-espresso" x-text="pkg.days.toLowerCase()"></strong>,
                         në të njëjtën orë, për një muaj
                         <span x-show="monthly[packageId]?.period">(<span x-text="monthly[packageId]?.period"></span>)</span>.
                     </p>
