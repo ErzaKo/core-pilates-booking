@@ -128,4 +128,17 @@ class HomePageTest extends TestCase
         $response->assertSee('value="Arta"', false)
             ->assertSee('Numri i telefonit nuk është i saktë');
     }
+
+    public function test_the_page_shows_the_studio_photos(): void
+    {
+        $response = $this->get(route('home'))->assertOk()->assertSeeText('Hapësira');
+
+        preg_match_all('#/images/studio/([a-z0-9-]+\.webp)#', $response->getContent(), $matches);
+        $files = array_unique($matches[1]);
+
+        $this->assertCount(10, $files); // 5 photos × 2 sizes
+        foreach ($files as $file) {
+            $this->assertFileExists(public_path("images/studio/{$file}"));
+        }
+    }
 }
