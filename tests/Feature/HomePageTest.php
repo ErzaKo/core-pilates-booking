@@ -141,4 +141,19 @@ class HomePageTest extends TestCase
             $this->assertFileExists(public_path("images/studio/{$file}"));
         }
     }
+
+    public function test_shared_links_show_a_preview_with_a_studio_photo(): void
+    {
+        config(['app.url' => 'https://corepilatesks.com']);
+        url()->useOrigin('https://corepilatesks.com');
+
+        $this->get('https://corepilatesks.com/')
+            ->assertOk()
+            ->assertSee('<meta property="og:image" content="https://corepilatesks.com/images/social-preview.jpg">', false)
+            ->assertSee('<meta property="og:url" content="https://corepilatesks.com">', false)
+            ->assertSee('<meta property="og:title" content="Core Pilates Studio · Rezervo klasën">', false)
+            ->assertSee('summary_large_image');
+
+        $this->assertSame([1200, 630], array_slice(getimagesize(public_path('images/social-preview.jpg')), 0, 2));
+    }
 }

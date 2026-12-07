@@ -103,17 +103,16 @@ class SpamProtectionTest extends TestCase
 
     public function test_too_many_bookings_from_one_ip_are_slowed_down(): void
     {
-        $phones = ['044 100 001', '044 100 002', '044 100 003', '044 100 004', '044 100 005'];
-
-        foreach ($phones as $phone) {
-            $this->post(route('bookings.store'), $this->asHumanForm($this->bookingData(['phone' => $phone])))
-                ->assertSessionHasNoErrors();
+        for ($i = 0; $i < AppServiceProvider::BOOKINGS_PER_MINUTE; $i++) {
+            // Invalid phone: rejected by validation, but still counts as an attempt.
+            $this->post(route('bookings.store'), $this->asHumanForm($this->bookingData(['phone' => 'x'])))
+                ->assertSessionHasErrors('phone');
         }
 
         $this->post(route('bookings.store'), $this->asHumanForm($this->bookingData(['phone' => '044 100 006'])))
             ->assertSessionHasErrors(['booking' => 'Keni bërë shumë rezervime për pak kohë. Ju lutem provoni përsëri më vonë ose na telefononi.']);
 
-        $this->assertSame(5, Booking::count());
+        $this->assertSame(0, Booking::count());
 
         // A minute later it works again.
         $this->travel(61)->seconds();
