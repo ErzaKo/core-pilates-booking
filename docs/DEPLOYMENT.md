@@ -32,7 +32,7 @@ In the **Core Pilates** project:
 APP_KEY=base64:...            # docker compose exec laravel.test php artisan key:generate --show
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://corepilates.up.railway.app   # the exact public domain (see note below)
+APP_URL=https://corepilatesks.com   # the exact public domain (see note below)
 PORT=8080
 
 DB_CONNECTION=mysql

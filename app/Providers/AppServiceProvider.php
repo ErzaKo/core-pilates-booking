@@ -15,10 +15,14 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /** Booking attempts allowed from one IP address. */
-    public const BOOKINGS_PER_MINUTE = 5;
+    /**
+     * Booking attempts allowed from one IP address. Generous on purpose: in Kosovo
+     * many phones on the same mobile network share one public IP, and bots are
+     * already stopped by the honeypot and the form timer (ProtectAgainstSpam).
+     */
+    public const BOOKINGS_PER_MINUTE = 10;
 
-    public const BOOKINGS_PER_DAY = 30;
+    public const BOOKINGS_PER_DAY = 100;
 
     /**
      * Register any application services.
