@@ -79,6 +79,27 @@ php artisan admin:create          # once per admin; asks for name, email and pas
 
 `admin:create` with an existing email resets that admin's password.
 
+## Custom domain (corepilatesks.com)
+
+Bought by the studio owner on Namecheap (her account, her card, auto-renew on).
+`APP_URL` is the one real address. Other addresses of the site are redirected to it
+(301, keeping the path): `www.` + the APP_URL domain, and every host in
+`APP_REDIRECT_HOSTS` (default: `corepilates.up.railway.app`, so old links keep working).
+`/up` and `/backup` are never redirected.
+
+Connecting it, in this order:
+
+1. Railway → `app` → Settings → Networking → **+ Custom Domain**: add
+   `corepilatesks.com` and `www.corepilatesks.com` (port 8080). Railway shows the
+   records to create.
+2. Namecheap → Domain List → Manage → **Advanced DNS**: delete the parking records,
+   then add what Railway shows: for the bare domain (`@`) an **ALIAS** record
+   (Namecheap's version of a CNAME for the root), for `www` a **CNAME**, plus any
+   **TXT** verification record.
+3. Wait until both domains show a green check in Railway (DNS + https certificate).
+4. Only then: Railway → `app` → Variables → `APP_URL=https://corepilatesks.com`.
+   Check https://corepilatesks.com, the www address and the old Railway link.
+
 ## Day to day
 
 - Ship a change: branch → PR (tests run) → merge → deployed automatically.

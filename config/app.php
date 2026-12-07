@@ -55,6 +55,15 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Other addresses of the same site (comma separated). Visitors who use
+    | them are sent to APP_URL, e.g. the old Railway link → the real domain.
+    | "www." in front of the APP_URL domain is always redirected too.
+    */
+    'redirect_hosts' => array_values(array_filter(array_map('trim', explode(',',
+        (string) env('APP_REDIRECT_HOSTS', 'corepilates.up.railway.app')
+    )))),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
