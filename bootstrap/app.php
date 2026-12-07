@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ProtectAgainstSpam;
+use App\Http\Middleware\RedirectToCanonicalHost;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -27,9 +28,14 @@ return Application::configure(basePath: dirname(__DIR__))
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
         );
 
-        // Outside local development, only answer to the site's own domain (APP_URL)
-        // and to Railway's health checker, which calls /up with its own hostname.
-        $middleware->trustHosts(at: ['^healthcheck\.railway\.app$']);
+        // Outside local development, only answer to the site's own domain (APP_URL),
+        // its other addresses (which get redirected to it, see below), and
+        // Railway's health checker, which calls /up with its own hostname.
+        $middleware->trustHosts(at: fn () => [
+            '^healthcheck\.railway\.app$',
+            ...array_map(fn (string $host) => '^'.preg_quote($host).'$', config('app.redirect_hosts')),
+        ]);
+        $middleware->append(RedirectToCanonicalHost::class);
 
         $middleware->web(append: [
             SecurityHeaders::class,
