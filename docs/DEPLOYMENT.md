@@ -112,10 +112,13 @@ Railway's Hobby plan can't make database backups, and the database must stay
 private (turning on MySQL "Public Access" makes Railway drop support for it).
 So the app backs itself up:
 
-- Every night, GitHub Actions (`.github/workflows/backup.yml`) downloads all
-  studio data from `/backup` using a secret token, encrypts it with a
-  passphrase (AES-256, gpg) and keeps it for **30 days** under
-  **Actions → Nightly backup → (a run) → Artifacts**.
+- Every night, GitHub Actions in a separate **private** repository
+  (`ErzaKo/core-pilates-backups`) downloads all studio data from `/backup`
+  using a secret token, encrypts it with a passphrase (AES-256, gpg) and keeps
+  it for **30 days** under **Actions → Nightly backup → (a run) → Artifacts**.
+  It is kept out of this repository so that this one can be public: artifacts
+  of a public repository can be downloaded by anyone, and GitHub switches off
+  scheduled jobs in public repositories after 60 days without commits.
 - `/backup` returns 404 unless the request has the right token.
 - Sessions, cache and queues are not included; everything else is: clients,
   bookings, memberships, admins (password hashes), schedule and prices.
@@ -127,10 +130,10 @@ So the app backs itself up:
    php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
    ```
 2. Railway → `app` → **Variables** → add `BACKUP_TOKEN` = the first value.
-3. GitHub → **Settings → Secrets and variables → Actions** (where
-   `RAILWAY_TOKEN` is) → add secrets `BACKUP_TOKEN` (same first value) and
+3. In the private backups repository → **Settings → Secrets and variables →
+   Actions** → add secrets `BACKUP_TOKEN` (same first value) and
    `BACKUP_PASSPHRASE` (the second one).
-4. GitHub → **Actions → Nightly backup → Run workflow**. It must go green, and
+4. There → **Actions → Nightly backup → Run workflow**. It must go green, and
    the run must show a `core-pilates-YYYY-MM-DD.json.gpg` artifact.
 
 Without `BACKUP_PASSPHRASE` the backups **cannot be opened**: never lose it.

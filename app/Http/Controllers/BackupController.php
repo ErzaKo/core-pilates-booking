@@ -7,7 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Downloaded every night by GitHub Actions (.github/workflows/backup.yml),
+ * Downloaded every night by GitHub Actions in the private backups repository,
  * which encrypts the copy before storing it. Needs the secret BACKUP_TOKEN.
  */
 class BackupController extends Controller
