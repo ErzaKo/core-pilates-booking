@@ -88,6 +88,12 @@ passwords are ever in the code.
 ./vendor/bin/sail pint           # fix code style
 ```
 
+## License
+
+© 2026 Erza Koxha. All rights reserved. This code is shown as a portfolio piece and may not
+be copied, used or distributed without permission. The Core Pilates name, logo and studio
+photos belong to Core Pilates Studio.
+
 ---
 
 Built by [Erza Koxha](https://github.com/ErzaKo) for Core Pilates Studio, Ferizaj.
